@@ -14,6 +14,8 @@ concurrency:
   group: terraform-dev
   cancel-in-progress: false
 
+
+
 env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
@@ -38,6 +40,20 @@ jobs:
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.17.3"
+
+      - name: Debug OIDC Claims
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('sts.amazonaws.com');
+            const claims = JSON.parse(
+              Buffer.from(token.split('.')[1], 'base64url').toString()
+            );
+            core.info(`Issuer: ${claims.iss}`);
+            core.info(`Audience: ${claims.aud}`);
+            core.info(`Subject: ${claims.sub}`);
+            core.info(`Repository: ${claims.repository}`);
+            core.info(`Ref: ${claims.ref}`);
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
